@@ -595,6 +595,14 @@ void initConfig(struct config *conf)
 	conf->dns.revServers.c = validate_dns_revServers;
 	conf->dns.revServers.f = FLAG_RESTART_FTL;
 
+	conf->dns.domainServers.k = "dns.domainServers";
+	conf->dns.domainServers.h = "Custom Domain Forwarding\n\n Configure specific domains to be forwarded to specific upstream servers.\n\n Example: [ \"true,example.com,1.2.3.4\" ]";
+	conf->dns.domainServers.a = cJSON_CreateStringReference("Array of custom domain servers each one in the following form:\n\n \"<enabled>,<domain>,<server>[#<port>]\"\n\nExplanation of individual components:\n\n - \"<enabled>\": either \"true\" or \"false\"\n\n - \"<domain>\": Domain to be forwarded (e.g., \"example.com\")\n\n - \"<server>[#<port>]\": Target server to be used\n Example: \"192.168.0.1#53\"");
+	conf->dns.domainServers.t = CONF_JSON_STRING_ARRAY;
+	conf->dns.domainServers.d.json = cJSON_CreateArray();
+	conf->dns.domainServers.c = validate_dns_domainServers;
+	conf->dns.domainServers.f = FLAG_RESTART_FTL;
+
 	// sub-struct dns.cache
 	conf->dns.domain.name.k = "dns.domain.name";
 	conf->dns.domain.name.h = "The DNS domain used by your Pi-hole.\n\n This DNS domain is purely local. FTL may answer queries from its local cache and configuration but *never* forwards any requests upstream *unless* you have configured a dns.revServer exactly for this domain. In the latter case, all queries for this domain are sent exclusively to this server (including reverse lookups).\n\n For DHCP, this has two effects; firstly it causes the DHCP server to return the domain to any hosts which request it, and secondly it sets the domain which it is legal for DHCP-configured hosts to claim. The intention is to constrain hostnames so that an untrusted host on the LAN cannot advertise its name via DHCP as e.g. \"google.com\" and capture traffic not meant for it. If no domain suffix is specified, then any DHCP hostname with a domain part (ie with a period) will be disallowed and logged. If a domain is specified, then hostnames with a domain part are allowed, provided the domain part matches the suffix. In addition, when a suffix is set then hostnames without a domain part have the suffix added as an optional domain part. For instance, we can set domain=mylab.com and have a machine whose DHCP hostname is \"laptop\". The IP address for that machine is available both as \"laptop\" and \"laptop.mylab.com\".\n\n You can disable setting a domain by setting this option to an empty string.";

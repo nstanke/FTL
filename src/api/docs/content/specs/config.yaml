@@ -256,6 +256,10 @@ components:
                   type: array
                   items:
                     type: string
+                domainServers:
+                  type: array
+                  items:
+                    type: string
                 blocking:
                   type: object
                   properties:

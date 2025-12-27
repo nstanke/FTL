@@ -274,6 +274,25 @@
   #     Example: "fritz.box"
   revServers = []
 
+  # Custom Domain Forwarding (configure specific domains to be forwarded to specific upstream servers)
+  #
+  # Example: [ "true,example.com,1.2.3.4" ]
+  #
+  # Allowed values are:
+  #     Array of custom domain servers each one in the following form:
+  #
+  #     "<enabled>,<domain>,<server>[#<port>]"
+  #
+  #    Explanation of individual components:
+  #
+  #     - "<enabled>": either "true" or "false"
+  #
+  #     - "<domain>": Domain to be forwarded (e.g., "example.com")
+  #
+  #     - "<server>[#<port>]": Target server to be used
+  #     Example: "192.168.0.1#53"
+  domainServers = []
+
   [dns.domain]
     # The DNS domain used by your Pi-hole.
     #

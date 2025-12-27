@@ -561,6 +561,28 @@ bool __attribute__((nonnull(1,3))) write_dnsmasq_config(struct config *conf, boo
 		free(copy);
 	}
 
+	// Add custom domain forwarders
+	const unsigned int domainServers = cJSON_GetArraySize(conf->dns.domainServers.v.json);
+	for(unsigned int i = 0; i < domainServers; i++)
+	{
+		cJSON *ds = cJSON_GetArrayItem(conf->dns.domainServers.v.json, i);
+		if(ds == NULL || !cJSON_IsString(ds))
+			continue;
+
+		char *copy = strdup(ds->valuestring);
+		char *saveptr = NULL;
+		char *active = strtok_r(copy, ",", &saveptr);
+		char *domain = strtok_r(NULL, ",", &saveptr);
+		char *target = strtok_r(NULL, ",", &saveptr);
+
+		if(active != NULL && (strcmp(active, "true") == 0 || strcmp(active, "1") == 0) && domain != NULL && target != NULL)
+		{
+			fprintf(pihole_conf, "server=/%s/%s\n", domain, target);
+		}
+
+		free(copy);
+	}
+
 	// When "Never forward non-FQDNs" is ticked, we add `local=//` to signal
 	// that non-FQDNs queries should never be sent to any upstream servers
 	if(conf->dns.domainNeeded.v.b)

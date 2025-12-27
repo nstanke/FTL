@@ -699,3 +699,114 @@ bool validate_dns_domain_or_ip(union conf_value *val, const char *key, char err[
 	snprintf(err, VALIDATOR_ERRBUF_LEN, "%s: neither a valid domain nor IP address", key);
 	return false;
 }
+
+// Validate dns.domainServers array
+// Each entry has to be of form "<enabled>,<domain>,<server>[#<port>]"
+bool validate_dns_domainServers(union conf_value *val, const char *key, char err[VALIDATOR_ERRBUF_LEN])
+{
+	// Check if it's an array
+	if(!cJSON_IsArray(val->json))
+	{
+		snprintf(err, VALIDATOR_ERRBUF_LEN, "%s: not an array", key);
+		return false;
+	}
+
+	// Iterate over all array items
+	for(int i = 0; i < cJSON_GetArraySize(val->json); i++)
+	{
+		// Get array item
+		cJSON *item = cJSON_GetArrayItem(val->json, i);
+
+		// Check if it's a string
+		if(!cJSON_IsString(item))
+		{
+			snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: not a string", key, i);
+			return false;
+		}
+
+		// Check if it's in the form "<enabled>,<domain>,<server>[#<port>]"
+		char *str = strdup(item->valuestring);
+		char *tmp = str, *s = NULL;
+		unsigned int e = 0;
+
+		while((s = strsep(&tmp, ",")) != NULL)
+		{
+			// Check if it's a valid element
+			if(strlen(s) == 0) // Contains an empty string
+			{
+				snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: empty element at position %u", key, i, e);
+				free(str);
+				return false;
+			}
+
+			if(e == 0) // <enabled>
+			{
+				if(strcmp(s, "true") != 0 && strcmp(s, "false") != 0 && strcmp(s, "1") != 0 && strcmp(s, "0") != 0)
+				{
+					snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: <enabled> not a boolean (\"%s\")", key, i, s);
+					free(str);
+					return false;
+				}
+			}
+			else if(e == 1) // <domain>
+			{
+				if(!valid_domain(s, strlen(s), false))
+				{
+					snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: specified <domain> not a valid domain (\"%s\")", key, i, s);
+					free(str);
+					return false;
+				}
+			}
+			else if(e == 2) // <server>[#<port>]
+			{
+				char *server = strsep(&s, "#");
+				char *port = strsep(&s, "#");
+				if(strlen(server) == 0)
+				{
+					snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: <server> empty", key, i);
+					free(str);
+					return false;
+				}
+
+				struct in_addr addr = { 0 };
+				struct in6_addr addr6 = { 0 };
+				if(inet_pton(AF_INET, server, &addr) != 1 &&
+				   inet_pton(AF_INET6, server, &addr6) != 1 &&
+				   !valid_domain(server, strlen(server), false))
+				{
+					snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: <server> neither a valid domain nor an IPv4 or IPv6 address (\"%s\")", key, i, server);
+					free(str);
+					return false;
+				}
+
+				if(port != NULL)
+				{
+					const int port_int = atoi(port);
+					if(port_int < 0 || port_int > 65535)
+					{
+						snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: server <port> not a valid port (\"%s\")", key, i, port);
+						free(str);
+						return false;
+					}
+				}
+			}
+			else
+			{
+				snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: too many elements", key, i);
+				free(str);
+				return false;
+			}
+			e++;
+		}
+
+		if(e < 3)
+		{
+			snprintf(err, VALIDATOR_ERRBUF_LEN, "%s[%d]: entry does not have all required elements (<enabled>,<domain>,<server>)", key, i);
+			free(str);
+			return false;
+		}
+		free(str);
+	}
+
+	return true;
+}

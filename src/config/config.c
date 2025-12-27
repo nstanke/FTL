@@ -595,13 +595,13 @@ void initConfig(struct config *conf)
 	conf->dns.revServers.c = validate_dns_revServers;
 	conf->dns.revServers.f = FLAG_RESTART_FTL;
 
-	conf->dns.domainServers.k = "dns.domainServers";
-	conf->dns.domainServers.h = "Custom Domain Forwarding\n\n Configure specific domains to be forwarded to specific upstream servers.\n\n Example: [ \"true,example.com,1.2.3.4\" ]";
-	conf->dns.domainServers.a = cJSON_CreateStringReference("Array of custom domain servers each one in the following form:\n\n \"<enabled>,<domain>,<server>[#<port>]\"\n\nExplanation of individual components:\n\n - \"<enabled>\": either \"true\" or \"false\"\n\n - \"<domain>\": Domain to be forwarded (e.g., \"example.com\")\n\n - \"<server>[#<port>]\": Target server to be used\n Example: \"192.168.0.1#53\"");
-	conf->dns.domainServers.t = CONF_JSON_STRING_ARRAY;
-	conf->dns.domainServers.d.json = cJSON_CreateArray();
-	conf->dns.domainServers.c = validate_dns_domainServers;
-	conf->dns.domainServers.f = FLAG_RESTART_FTL;
+	conf->dns.customDomainResolvers.k = "dns.customDomainResolvers";
+	conf->dns.customDomainResolvers.h = "Custom Domain Resolvers\n\n Configure specific domains to be forwarded to specific upstream servers.\n\n Example: [ \"true,example.com,1.2.3.4\" ]";
+	conf->dns.customDomainResolvers.a = cJSON_CreateStringReference("Array of custom domain resolvers each one in the following form:\n\n \"<enabled>,<domain>,<server>[#<port>]\"\n\nExplanation of individual components:\n\n - \"<enabled>\": either \"true\" or \"false\"\n\n - \"<domain>\": Domain to be forwarded (e.g., \"example.com\")\n\n - \"<server>[#<port>]\": Target server to be used\n Example: \"192.168.0.1#53\"");
+	conf->dns.customDomainResolvers.t = CONF_JSON_STRING_ARRAY;
+	conf->dns.customDomainResolvers.d.json = cJSON_CreateArray();
+	conf->dns.customDomainResolvers.c = validate_dns_customDomainResolvers;
+	conf->dns.customDomainResolvers.f = FLAG_RESTART_FTL;
 
 	// sub-struct dns.cache
 	conf->dns.domain.name.k = "dns.domain.name";

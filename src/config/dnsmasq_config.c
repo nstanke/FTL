@@ -561,11 +561,11 @@ bool __attribute__((nonnull(1,3))) write_dnsmasq_config(struct config *conf, boo
 		free(copy);
 	}
 
-	// Add custom domain forwarders
-	const unsigned int domainServers = cJSON_GetArraySize(conf->dns.domainServers.v.json);
-	for(unsigned int i = 0; i < domainServers; i++)
+	// Add custom domain resolvers
+	const unsigned int customDomainResolvers = cJSON_GetArraySize(conf->dns.customDomainResolvers.v.json);
+	for(unsigned int i = 0; i < customDomainResolvers; i++)
 	{
-		cJSON *ds = cJSON_GetArrayItem(conf->dns.domainServers.v.json, i);
+		cJSON *ds = cJSON_GetArrayItem(conf->dns.customDomainResolvers.v.json, i);
 		if(ds == NULL || !cJSON_IsString(ds))
 			continue;
 

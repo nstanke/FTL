@@ -700,9 +700,9 @@ bool validate_dns_domain_or_ip(union conf_value *val, const char *key, char err[
 	return false;
 }
 
-// Validate dns.domainServers array
+// Validate dns.customDomainResolvers array
 // Each entry has to be of form "<enabled>,<domain>,<server>[#<port>]"
-bool validate_dns_domainServers(union conf_value *val, const char *key, char err[VALIDATOR_ERRBUF_LEN])
+bool validate_dns_customDomainResolvers(union conf_value *val, const char *key, char err[VALIDATOR_ERRBUF_LEN])
 {
 	// Check if it's an array
 	if(!cJSON_IsArray(val->json))
